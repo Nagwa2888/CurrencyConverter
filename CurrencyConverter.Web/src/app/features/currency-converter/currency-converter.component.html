@@ -1,0 +1,50 @@
+<section class="feature-card">
+  <header>
+    <h2>Currency Converter</h2>
+    <p>Convert an amount between currencies in real time.</p>
+  </header>
+
+  <form [formGroup]="converterForm" (ngSubmit)="convert()" class="form-grid">
+    <label>
+      Amount
+      <input type="number" min="0.01" step="0.01" formControlName="amount" />
+      <small *ngIf="converterForm.controls.amount.touched && converterForm.controls.amount.invalid">
+        Enter an amount greater than zero.
+      </small>
+    </label>
+
+    <label>
+      From
+      <select formControlName="from">
+        <option *ngFor="let currency of currencies()" [value]="currency.code">{{ currency.code }} - {{ currency.name }}</option>
+      </select>
+    </label>
+
+    <label>
+      To
+      <select formControlName="to">
+        <option *ngFor="let currency of currencies()" [value]="currency.code">{{ currency.code }} - {{ currency.name }}</option>
+      </select>
+    </label>
+
+    <button type="submit" [disabled]="loading() || currenciesLoading() || currencies().length === 0">
+      <span class="spinner" *ngIf="loading()"></span>
+      {{ loading() ? 'Converting...' : 'Convert' }}
+    </button>
+  </form>
+
+  <div class="loading-text" *ngIf="currenciesLoading()">
+    <span class="spinner"></span>
+    Loading supported currencies from the provider...
+  </div>
+  <div class="error-banner" *ngIf="errorMessage()">
+    ⚠️ {{ errorMessage() }}
+  </div>
+  <p *ngIf="!loading() && !errorMessage() && !result()">Click Convert to fetch a live exchange result.</p>
+
+  <article class="result" *ngIf="result() as conversion">
+    <strong>{{ conversion.amount | number: '1.2-2' }} {{ conversion.from }}</strong>
+    <span>=</span>
+    <strong>{{ conversion.result | number: '1.2-2' }} {{ conversion.to }}</strong>
+  </article>
+</section>

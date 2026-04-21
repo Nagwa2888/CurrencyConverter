@@ -1,0 +1,65 @@
+<main class="shell">
+  <header class="brand-bar">
+    <div>
+      <p class="kicker">Production-ready dashboard</p>
+      <h1>Currency Converter Platform</h1>
+    </div>
+
+    <section class="session-summary" *ngIf="sessionService.isAuthenticated(); else unauthenticatedBadge">
+      <p>Client: <strong>{{ sessionService.clientId() }}</strong></p>
+      <p>Role: <strong>{{ sessionService.role() }}</strong></p>
+      <button type="button" (click)="logout()">Logout</button>
+    </section>
+
+    <ng-template #unauthenticatedBadge>
+      <p class="badge">Session not authenticated</p>
+    </ng-template>
+  </header>
+
+  <section class="login-panel" *ngIf="!sessionService.isAuthenticated()">
+    <h2>Authenticate</h2>
+    <p>Use API credentials to unlock converter and rates panels.</p>
+
+    <form [formGroup]="loginForm" (ngSubmit)="login()" class="login-grid">
+      <label>
+        Username
+        <input type="text" formControlName="username" />
+      </label>
+
+      <label>
+        Password
+        <input type="password" formControlName="password" />
+      </label>
+
+      <button type="submit" [disabled]="loginLoading">
+        {{ loginLoading ? 'Signing in...' : 'Sign In' }}
+      </button>
+    </form>
+
+    <p class="hint">Demo users: user/User@123 or admin/Admin@123</p>
+    <p class="error" *ngIf="loginError">{{ loginError }}</p>
+  </section>
+
+  <section class="dashboard" *ngIf="sessionService.isAuthenticated()">
+    <nav class="view-switcher" aria-label="Dashboard sections">
+      <button type="button" [class.active]="activeView() === 'converter'" (click)="setView('converter')">
+        Converter
+      </button>
+      <button type="button" [class.active]="activeView() === 'latest'" (click)="setView('latest')">
+        Latest Rates
+      </button>
+      <button
+        type="button"
+        [class.active]="activeView() === 'history'"
+        (click)="setView('history')">
+        Historical Rates
+      </button>
+    </nav>
+
+    <section class="view-stage">
+      <app-currency-converter *ngIf="activeView() === 'converter'" />
+      <app-latest-rates *ngIf="activeView() === 'latest'" />
+      <app-historical-rates *ngIf="activeView() === 'history'" />
+    </section>
+  </section>
+</main>

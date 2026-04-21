@@ -1,0 +1,35 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: CurrencyConverter.Api/Dockerfile
+    container_name: currencyconverter-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      Jwt__Issuer: CurrencyConverter.Api
+      Jwt__Audience: CurrencyConverter.Client
+      Jwt__SigningKey: CurrencyConverter-Docker-Secret-Key-2026-Long
+      Frontend__AllowedOrigins__0: http://localhost:4200
+      Frontend__AllowedOrigins__1: http://127.0.0.1:4200
+    ports:
+      - "5099:8080"
+    healthcheck:
+      test: ["CMD", "dotnet", "--version"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: CurrencyConverter.Web/Dockerfile
+    container_name: currencyconverter-web
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "4200:80"
+    restart: unless-stopped

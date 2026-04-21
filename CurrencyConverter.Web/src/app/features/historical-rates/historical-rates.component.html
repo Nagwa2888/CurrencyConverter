@@ -1,0 +1,85 @@
+<section class="feature-card">
+  <header>
+    <h2>Historical Rates</h2>
+    <p>Load date-range history with paginated results.</p>
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="search(1)" class="filters">
+    <label>
+      Base
+      <select formControlName="base">
+        <option *ngFor="let base of bases()" [value]="base.code">{{ base.code }} - {{ base.name }}</option>
+      </select>
+    </label>
+
+    <label>
+      Start Date
+      <input type="date" formControlName="startDate" />
+    </label>
+
+    <label>
+      End Date
+      <input type="date" formControlName="endDate" />
+    </label>
+
+    <label>
+      Page Size
+      <input type="number" min="1" max="50" formControlName="pageSize" />
+    </label>
+
+    <button type="submit" [disabled]="loading() || currenciesLoading() || bases().length === 0">{{ loading() ? 'Loading...' : 'Load History' }}</button>
+  </form>
+
+  <div class="loading-text" *ngIf="currenciesLoading()">
+    <span class="spinner"></span>
+    Loading supported currencies from the provider...
+  </div>
+  <div class="error-banner" *ngIf="errorMessage()">
+    ⚠️ {{ errorMessage() }}
+  </div>
+
+  <section class="pager" *ngIf="response() as data">
+    <button type="button" (click)="previousPage()" [disabled]="page() <= 1 || loading()">Previous</button>
+    <span>Page {{ page() }} of {{ data.totalPages }}</span>
+    <button type="button" (click)="nextPage()" [disabled]="!data || page() >= data.totalPages || loading()">Next</button>
+  </section>
+
+  <section class="results-controls" *ngIf="response() as data">
+    <button type="button" class="collapse-toggle" (click)="toggleResultsCollapsed()">
+      {{ resultsCollapsed() ? 'Show All Results' : 'Hide All Results' }}
+    </button>
+    <button type="button" class="collapse-toggle" (click)="setAllDatesExpanded(true)" [disabled]="resultsCollapsed()">
+      Expand Dates
+    </button>
+    <button type="button" class="collapse-toggle" (click)="setAllDatesExpanded(false)" [disabled]="resultsCollapsed()">
+      Collapse Dates
+    </button>
+  </section>
+
+  <div class="history-list" *ngIf="response() as data">
+    <ng-container *ngIf="!resultsCollapsed()">
+    <article *ngFor="let item of data.items" class="history-item">
+      <header class="history-item-header" (click)="toggleDateExpanded(item.date)">
+        <strong style="font-size: 1.05rem; color: #ffb56a;">📅 {{ item.date }}</strong>
+        <button type="button" class="collapse-toggle compact" (click)="$event.stopPropagation(); toggleDateExpanded(item.date)">
+          {{ isDateExpanded(item.date) ? 'Hide' : 'Show' }}
+        </button>
+      </header>
+      <table class="rates-table" *ngIf="isDateExpanded(item.date) && getRatePreview(item.rates).length > 0">
+        <thead>
+          <tr>
+            <th>Currency</th>
+            <th class="currency-rate">Rate (1 {{ form.get('base')?.value }})</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let rate of getRatePreview(item.rates)">
+            <td class="currency-code">{{ rate.code }}</td>
+            <td class="currency-rate">{{ rate.value | number: '1.4-4' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </article>
+    </ng-container>
+  </div>
+</section>

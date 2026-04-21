@@ -1,0 +1,43 @@
+<section class="feature-card">
+  <header>
+    <h2>Latest Rates</h2>
+    <p>Choose a base currency and load current exchange rates.</p>
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="loadRates()" class="toolbar">
+    <label>
+      Base
+      <select formControlName="base">
+        <option *ngFor="let base of bases()" [value]="base.code">{{ base.code }} - {{ base.name }}</option>
+      </select>
+    </label>
+
+    <button type="submit" [disabled]="loading() || currenciesLoading() || bases().length === 0">{{ loading() ? 'Loading...' : 'Load Rates' }}</button>
+  </form>
+
+  <div class="loading-text" *ngIf="currenciesLoading()">
+    <span class="spinner"></span>
+    Loading supported currencies from the provider...
+  </div>
+  <div class="error-banner" *ngIf="errorMessage()">
+    ⚠️ {{ errorMessage() }}
+  </div>
+  <p *ngIf="!loading() && !errorMessage() && !response()">Click Load Rates to fetch latest data.</p>
+
+  <section class="results-toolbar" *ngIf="response() as data">
+    <div class="rates-meta">
+      <span>Base: <strong>{{ data.baseCurrency }}</strong></span>
+      <span>Date: <strong>{{ data.date }}</strong></span>
+    </div>
+    <button type="button" class="collapse-toggle" (click)="toggleResultsCollapsed()">
+      {{ resultsCollapsed() ? 'Show Results' : 'Hide Results' }}
+    </button>
+  </section>
+
+  <div class="rates-grid" *ngIf="response() && !resultsCollapsed()">
+    <article class="rate-chip" *ngFor="let item of rateEntries">
+      <span>{{ item.code }}</span>
+      <strong>{{ item.value | number: '1.2-4' }}</strong>
+    </article>
+  </div>
+</section>
